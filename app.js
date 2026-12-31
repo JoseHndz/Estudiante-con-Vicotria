@@ -188,7 +188,8 @@ function quiz(id){
 function pregunta(){
   const {m,i}=Q,p=Q.p[i];
   Q.t0=T?T.seg:0;
-  let h=(m.lectura?`<div class="card lectura"><b>📖 ${esc(m.lecturaTitulo||"Lee con atención")}</b><p>${esc(m.lectura)}</p></div>`:"")+`<div class="card"><small>${esc(m.titulo)} · Pregunta ${i+1} de ${m.preguntas.length}</small> <span class="timer" id="timer">⏱ ${fmt(T?T.seg:0)}</span> <button class="sec mini" id="pbtn" onclick="pausar()">${T&&T.manual?"▶ Seguir":"⏸ Pausar"}</button><div class="bar"><div style="width:${i/m.preguntas.length*100}%"></div></div><h3>${esc(p.enunciado)}</h3>`;
+  const lec=p.lectura?{t:p.lecturaTitulo,l:p.lectura}:(m.lectura?{t:m.lecturaTitulo,l:m.lectura}:null);
+  let h=(lec?`<div class="card lectura"><b>📖 ${esc(lec.t||"Lee con atención")}</b><p>${esc(lec.l)}</p></div>`:"")+`<div class="card"><small>${esc(m.titulo)} · Pregunta ${i+1} de ${m.preguntas.length}</small> <span class="timer" id="timer">⏱ ${fmt(T?T.seg:0)}</span> <button class="sec mini" id="pbtn" onclick="pausar()">${T&&T.manual?"▶ Seguir":"⏸ Pausar"}</button><div class="bar"><div style="width:${i/m.preguntas.length*100}%"></div></div><h3>${esc(p.enunciado)}</h3>`;
   if(p.tipo==="opcion"){h+='<div class="opts">';p.opciones.forEach((o,j)=>h+=`<button class="opt" onclick="responder(${j})">${esc(o)}</button>`);h+='</div>'}
   else h+=`<input id="txt" placeholder="Tu respuesta" onkeydown="if(event.key==='Enter')responder()"><button onclick="responder()">Responder</button>`;
   $("#app").innerHTML=h+`<div id="fb"></div></div><button class="sec" onclick="${volver(m)}">← Salir de la sección</button>`;
@@ -273,4 +274,4 @@ function exportar(){const b=new Blob([JSON.stringify(S,null,2)],{type:"applicati
 function reiniciar(){if(confirm("¿Reiniciar el calendario a semana 1? Los puntos se conservan.")){S.inicio=hoy().toISOString();guardar();padre()}}
 
 guardar();ir("inicio");
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=9").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=10").catch(()=>{});
