@@ -14,7 +14,12 @@ const completado=m=>S.intentos.some(i=>i.modulo===m.id);
 const puntosModulo=m=>m.preguntas.reduce((a,_,i)=>a+(S.respuestas[m.id+"#"+i]||0),0);
 
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>ir(b.dataset.v));
-function ir(v,arg){({inicio,area,quiz,progreso,tienda,padre}[v])(arg);window.scrollTo(0,0)}
+function subMenu(v,arg){
+  const el=$("#sub");
+  if(v!=="inicio"&&v!=="area"){el.innerHTML="";return}
+  el.innerHTML=Object.entries(AREAS).map(([k,a])=>`<button class="${v==="area"&&arg===k?"act":""}" style="background:${a.color}" onclick="ir('area','${k}')">${a.icono} ${a.nombre}</button>`).join("");
+}
+function ir(v,arg){({inicio,area,quiz,progreso,tienda,padre}[v])(arg);subMenu(v,arg);window.scrollTo(0,0)}
 
 function inicio(){
   const sem=semanaActual();
@@ -33,11 +38,21 @@ function area(k){
   const ms=todos().filter(m=>m.area===k).sort((x,y)=>x.semana-y.semana);
   let h=`<h2>${a.icono} ${a.nombre}</h2>`;
   if(!ms.length)h+="<p>Aún no hay módulos.</p>";
-  ms.forEach(m=>{
-    const bloq=m.semana>sem;
-    h+=`<div class="card mod"><div><b>${esc(m.titulo)}</b><br><span class="tag">Semana ${m.semana}</span> ${completado(m)?`<span class="tag done">✔ ${puntosModulo(m)}/${m.preguntas.length} pts</span>`:""}</div>
-    <button ${bloq?"disabled":""} onclick="ir('quiz','${m.id}')">${bloq?"🔒 Próximamente":completado(m)?"Repasar":"Empezar"}</button></div>`;
-  });
+  const grupos={};
+  ms.forEach(m=>{const g=m.grupo||("Semana "+m.semana);(grupos[g]=grupos[g]||[]).push(m)});
+  let abierto=false;
+  for(const [g,lista] of Object.entries(grupos)){
+    const tot=lista.reduce((s,m)=>s+m.preguntas.length,0),ganado=lista.reduce((s,m)=>s+puntosModulo(m),0);
+    const hechos=lista.filter(completado).length;
+    const abrir=!abierto&&hechos<lista.length;if(abrir)abierto=true;
+    h+=`<details class="card" ${abrir?"open":""}><summary><b>${esc(g)}</b> <span class="tag">${hechos}/${lista.length} secciones</span> <span class="tag done">⭐ ${ganado}/${tot}</span></summary>`;
+    lista.forEach(m=>{
+      const bloq=m.semana>sem;
+      h+=`<div class="mod sec"><div>${m.icono||"📘"} <b>${esc(m.titulo)}</b><br><span class="tag">${m.preguntas.length} preguntas</span> ${completado(m)?`<span class="tag done">✔ ${puntosModulo(m)}/${m.preguntas.length} pts</span>`:""}</div>
+      <button ${bloq?"disabled":""} onclick="ir('quiz','${m.id}')">${bloq?"🔒 Próximamente":completado(m)?"Repasar":"Empezar"}</button></div>`;
+    });
+    h+="</details>";
+  }
   $("#app").innerHTML=h+`<button class="sec" onclick="ir('inicio')">← Volver</button>`;
 }
 
@@ -50,9 +65,9 @@ function quiz(id){
 function pregunta(){
   const {m,i}=Q,p=m.preguntas[i];
   let h=`<div class="card"><small>${esc(m.titulo)} · Pregunta ${i+1} de ${m.preguntas.length}</small><div class="bar"><div style="width:${i/m.preguntas.length*100}%"></div></div><h3>${esc(p.enunciado)}</h3>`;
-  if(p.tipo==="opcion") p.opciones.forEach((o,j)=>h+=`<button class="opt" onclick="responder(${j})">${esc(o)}</button>`);
+  if(p.tipo==="opcion"){h+='<div class="opts">';p.opciones.forEach((o,j)=>h+=`<button class="opt" onclick="responder(${j})">${esc(o)}</button>`);h+='</div>'}
   else h+=`<input id="txt" placeholder="Tu respuesta" onkeydown="if(event.key==='Enter')responder()"><button onclick="responder()">Responder</button>`;
-  $("#app").innerHTML=h+`<div id="fb"></div></div>`;
+  $("#app").innerHTML=h+`<div id="fb"></div></div><button class="sec" onclick="ir('area','${m.area}')">← Salir del módulo</button>`;
 }
 function responder(j){
   if(Q.resp)return;
@@ -74,7 +89,7 @@ function siguiente(){
   if(Q.i<Q.m.preguntas.length)return pregunta();
   S.intentos.push({modulo:Q.m.id,area:Q.m.area,semana:Q.m.semana,fecha:hoy().toISOString(),aciertos:Q.aciertos,total:Q.m.preguntas.length});
   guardar();
-  $("#app").innerHTML=`<div class="card"><h2>🎉 ¡Módulo terminado!</h2><p>Aciertos: <b>${Q.aciertos}/${Q.m.preguntas.length}</b></p><button onclick="ir('inicio')">Ir al inicio</button></div>`;
+  $("#app").innerHTML=`<div class="card"><h2>🎉 ¡Módulo terminado!</h2><p>Aciertos: <b>${Q.aciertos}/${Q.m.preguntas.length}</b></p><button onclick="ir('area','${Q.m.area}')">Volver a la materia</button> <button class="sec" onclick="ir('inicio')">Inicio</button></div>`;
 }
 
 function progreso(){
@@ -120,5 +135,5 @@ function addMod(){try{const a=JSON.parse($("#mj").value);S.modulosExtra.push(...
 function exportar(){const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="respaldo-victoria.json";a.click()}
 function reiniciar(){if(confirm("¿Reiniciar el calendario a semana 1? Los puntos se conservan.")){S.inicio=hoy().toISOString();guardar();padre()}}
 
-guardar();inicio();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+guardar();ir("inicio");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=4").catch(()=>{});

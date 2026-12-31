@@ -33,3 +33,6 @@ td,th{padding:6px;border-bottom:1px solid #eee;text-align:left}
 .chart span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:.8rem}
 .lbl{display:flex;gap:8px;font-size:.8rem;text-align:center}.lbl div{flex:1}
 .area:hover{transform:translateY(-3px);transition:.15s}
+#sub{display:flex;gap:8px;padding:8px;background:#ece9ff;flex-wrap:wrap;justify-content:center}#sub:empty{display:none}#sub button{flex:1;min-width:130px;opacity:.85}#sub button.act{opacity:1;outline:3px solid #2d2a4a}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.opts .opt{margin:0;text-align:center;font-size:1.4rem;padding:16px 8px}
+details summary{cursor:pointer;font-size:1.05rem;list-style:none}.sec{padding:10px 0;border-top:1px solid #eee;margin-top:8px}
