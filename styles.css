@@ -36,3 +36,5 @@ td,th{padding:6px;border-bottom:1px solid #eee;text-align:left}
 #sub{display:flex;gap:8px;padding:8px;background:#ece9ff;flex-wrap:wrap;justify-content:center}#sub:empty{display:none}#sub button{flex:1;min-width:130px;opacity:.85}#sub button.act{opacity:1;outline:3px solid #2d2a4a}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.opts .opt{margin:0;text-align:center;font-size:1.4rem;padding:16px 8px}
 details summary{cursor:pointer;font-size:1.05rem;list-style:none}.sec{padding:10px 0;border-top:1px solid #eee;margin-top:8px}
+.migas{font-size:.9rem;margin-bottom:8px}.migas a{color:#6c5ce7;cursor:pointer;text-decoration:underline}
+.lectura{background:#fffbe6;border-left:6px solid #fdcb6e}.lectura p{white-space:pre-line;line-height:1.5;margin:6px 0 0}.opts .opt{font-size:1.1rem}
